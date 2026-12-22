@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mikail ❤️ Devina</title>
+<meta name="claude:search" content="Website surat cinta interaktif untuk Mikail dan Devina. Buka amplop, baca surat, dengarkan musik kotak lembut, dan jelajahi cerita serta janji cinta. Bernuansa merah anggur dan merah muda.">
+<link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#2a0a1f;--wine:#7a1535;--rose:#ff6f91;--blush:#ffd9e0;--gold:#f6c66b;--paper:#fff8f3;--ink:#4a1a2c;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--blush);font:17px/1.75 Lora,Georgia,serif;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+h1,h2,.script{font-family:Parisienne,cursive;font-weight:400;line-height:1.2}
+h2{font-size:2.6rem;color:var(--gold);margin-bottom:24px}
+section{max-width:680px;margin:auto;padding:64px 22px;text-align:center}
+button{font:600 1rem Lora,serif;border:0;border-radius:40px;padding:12px 28px;background:var(--rose);color:#2a0a1f;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#gate{position:fixed;inset:0;z-index:4;background:radial-gradient(circle at 50% 45%,var(--wine),var(--bg) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;transition:opacity .8s,visibility .8s}
+#gate.gone{opacity:0;visibility:hidden}
+#env{position:relative;width:min(320px,85vw);aspect-ratio:8/5;background:#e9b7bd;border-radius:8px;padding:0;box-shadow:0 25px 60px #0008;perspective:800px}
+#env i{position:absolute;inset:0;display:block}
+.flap{background:#d9959f;clip-path:polygon(0 0,100% 0,50% 60%);transform-origin:top;transition:transform .8s;z-index:2}
+.fold{background:#f3c9ce;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);z-index:1}
+#env .seal{inset:auto;left:50%;top:58%;translate:-50% -50%;width:64px;height:64px;border-radius:50%;background:var(--wine);color:var(--gold);font:normal 30px/64px serif;z-index:3;transition:scale .4s}
+#env.open .flap{transform:rotateX(180deg)}#env.open .seal{scale:0}
+.hero{min-height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+h1{font-size:clamp(3.4rem,15vw,7rem);text-shadow:0 0 35px #ff6f9188}
+.beat{display:inline-block;font-size:.55em;animation:beat 1.2s infinite}
+@keyframes beat{15%,45%{scale:1.25}30%{scale:1}}
+.letter{background:var(--paper) repeating-linear-gradient(transparent 0 31px,#e8537a26 31px 32px);color:var(--ink);text-align:left;padding:36px 26px;border-radius:4px;box-shadow:0 20px 50px #0007;rotate:-.6deg;line-height:32px;white-space:pre-line;min-height:420px}
+.sign{font-size:2rem;text-align:right;display:block}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0}
+.count b{display:block;font-size:clamp(1.8rem,8vw,3rem);color:var(--rose)}
+input{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--rose);background:var(--paper);color:var(--ink)}
+.time{text-align:left;border-left:2px solid var(--rose);padding-left:26px}
+.time div{position:relative;margin-bottom:34px}
+.time div:before{content:"♥";position:absolute;left:-35px;color:var(--rose)}
+.time h3{color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.card{min-height:150px;border-radius:18px;background:var(--wine);color:var(--blush);font-weight:400;padding:18px}
+.card.on{background:var(--paper);color:var(--ink)}
+.vow{font-style:italic;border-bottom:1px solid #ff6f9155;padding:14px 0}
+#ask{min-height:420px}
+.btns{display:flex;gap:16px;justify-content:center;margin-top:26px}
+#no{background:var(--blush);transition:translate .25s}
+#wa{display:inline-block;margin-top:26px;padding:12px 28px;border-radius:40px;background:#25d366;color:#06301a;font-weight:600;text-decoration:none}
+#wa[hidden]{display:none}
+#area{position:relative;height:360px;overflow:hidden;border-radius:18px;background:#7a153566;margin-top:12px;display:grid;place-items:center;padding:20px;touch-action:manipulation}
+#area .fall{position:absolute;top:-60px;width:56px;height:56px;padding:0;background:none;color:var(--rose);font-size:44px;line-height:56px;animation:fall 2.8s linear forwards}
+@keyframes fall{to{top:100%}}
+#music{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;display:none;padding:10px 18px}
+@media (prefers-reduced-motion:reduce){.beat{animation:none}canvas{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="gate">
+  <h2>Ada surat untukmu, Devina</h2>
+  <button id="env" aria-label="Buka surat cinta"><i class="fold"></i><i class="flap"></i><i class="seal">♥</i></button>
+  <p>Ketuk amplop untuk membukanya</p>
+</div>
+<main>
+<section class="hero">
+  <h1>Mikail <span class="beat">❤️</span><br>Devina</h1>
+  <p>Dua nama, satu cerita yang ingin terus ditulis bersama.</p>
+</section>
+<section>
+  <h2>Surat cintaku</h2>
+  <div class="letter"><span id="text"></span><span class="script sign">Dengan sepenuh hati, Mikail</span></div>
+</section>
+<section>
+  <h2>Sudah selama ini kita bersama</h2>
+  <label>Tanggal jadian kita: <input type="date" id="date"></label>
+  <div class="count" aria-live="off">
+    <div><b id="d">0</b>hari</div><div><b id="h">0</b>jam</div><div><b id="m">0</b>menit</div><div><b id="s">0</b>detik</div>
+  </div>
+</section>
+<section>
+  <h2>Perjalanan kita</h2>
+  <div class="time">
+    <div><h3>Pertama bertemu</h3><p>Hari biasa yang ternyata menjadi awal dari segalanya.</p></div>
+    <div><h3>Mulai dekat</h3><p>Obrolan singkat berubah menjadi cerita sampai larut malam.</p></div>
+    <div><h3>Menjadi kita</h3><p>Sejak saat itu, “aku” dan “kamu” punya arti baru.</p></div>
+    <div><h3>Hari esok</h3><p>Masih banyak tempat, tawa, dan mimpi yang menunggu kita.</p></div>
+  </div>
+</section>
+<section>
+  <h2>Alasan aku mencintaimu</h2>
+  <p style="margin-bottom:18px">Ketuk setiap kartu.</p>
+  <div class="cards" id="cards"></div>
+</section>
+<section>
+  <h2>Janjiku</h2>
+  <p class="vow">Aku akan mendengarkanmu, bahkan saat kamu hanya ingin didiamkan sambil ditemani.</p>
+  <p class="vow">Aku akan merayakan setiap keberhasilanmu, sekecil apa pun.</p>
+  <p class="vow">Saat kita berselisih, aku akan memilih mencari jalan pulang kepadamu.</p>
+</section>
+<section>
+  <h2>Tangkap hatiku</h2>
+  <p>Ketuk 10 hati dalam 20 detik untuk membuka pesan rahasia.</p>
+  <p id="gs" role="status">Hati: 0/10, waktu: 20 detik</p>
+  <div id="area"><button id="go">Mulai main</button></div>
+</section>
+<section id="ask">
+  <h2>Devina, maukah terus bersamaku?</h2>
+  <p id="answer" role="status">Jawab dengan hatimu.</p>
+  <div class="btns"><button id="yes">Iya, mau</button><button id="no">Tidak</button></div>
+  <a id="wa" hidden target="_blank" rel="noopener" href="https://wa.me/6282171138356?text=Iya%2C%20aku%20mau%20%E2%9D%A4%EF%B8%8F%20-%20Devina">Balas ke WhatsApp Mikail 💌</a>
+</section>
+</main>
+<button id="music" aria-pressed="true">♫ Musik: nyala</button>
+<script>
+const $=id=>document.getElementById(id);
+const letter=`Untuk Devina, yang paling kusayang,
+
+Aku tidak selalu pandai merangkai kata. Tapi setiap kali memikirkanmu, ada banyak hal yang ingin kusampaikan.
+
+Terima kasih sudah hadir. Senyummu membuat hari yang berat terasa ringan, dan suaramu selalu terdengar seperti rumah.
+
+Aku tidak menjanjikan hidup tanpa hujan. Aku hanya berjanji akan ada di sampingmu, memegang payungnya bersamamu.
+
+Aku mencintaimu, hari ini, besok, dan seterusnya.`;
+
+/* musik kotak: melodi asli dibuat dengan Web Audio */
+let ac,gain,step=0,next=0,on=true;
+const chords=[[60,64,67,72],[55,59,62,67],[57,60,64,69],[53,57,60,65]];
+const melody=[76,0,79,76,74,0,71,74,72,0,76,72,69,72,77,76];
+function note(n,t,v,len){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(gain);o.start(t);o.stop(t+len)}
+function play(){
+  if(next<ac.currentTime)next=ac.currentTime+.05;
+  while(next<ac.currentTime+.3){
+    const c=chords[Math.floor(step/8)%4];
+    note(c[[0,1,2,3,2,1,2,1][step%8]],next,.12,1.4);
+    if(step%8==0)note(c[0]-12,next,.14,3);
+    if(step%2==0){const m=melody[(step/2)%16];if(m)note(m,next,.14,1.8)}
+    step++;next+=.38;
+  }
+}
+function startMusic(){
+  try{ac=new (window.AudioContext||window.webkitAudioContext)();gain=ac.createGain();gain.connect(ac.destination);ac.resume();setInterval(play,100);$('music').style.display='block'}catch(e){}
+}
+$('music').onclick=()=>{on=!on;on?ac.resume():ac.suspend();$('music').textContent='♫ Musik: '+(on?'nyala':'mati');$('music').setAttribute('aria-pressed',on)};
+
+/* hati beterbangan */
+const cv=$('c'),x=cv.getContext('2d');let P=[];
+function size(){cv.width=innerWidth;cv.height=innerHeight}size();onresize=size;
+function heart(px,py,burst){P.push({x:px,y:py,vx:(Math.random()-.5)*(burst?8:.6),vy:burst?(Math.random()-.7)*9:-Math.random()-.4,s:8+Math.random()*14,a:1,g:burst?.12:0})}
+(function loop(){x.clearRect(0,0,cv.width,cv.height);if(Math.random()<.05)heart(Math.random()*cv.width,cv.height);
+P=P.filter(p=>p.a>0&&p.y>-30);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.a-=p.g?.009:.0015;x.globalAlpha=Math.max(p.a,0)*.7;x.fillStyle='#ff6f91';x.font=p.s+'px serif';x.fillText('♥',p.x,p.y)}requestAnimationFrame(loop)})();
+addEventListener('pointerdown',e=>{for(let i=0;i<4;i++)heart(e.clientX,e.clientY,true)});
+
+document.body.style.overflow='hidden';
+$('env').onclick=()=>{
+  $('env').onclick=null;$('env').classList.add('open');startMusic();
+  setTimeout(()=>{$('gate').classList.add('gone');document.body.style.overflow='';scrollTo(0,0)},1100);
+};
+/* surat diketik saat terlihat */
+const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();let i=0;const t=setInterval(()=>{$('text').textContent=letter.slice(0,++i)+(i<letter.length?'|':'\n\n');if(i>=letter.length)clearInterval(t)},30)}},{threshold:.2});
+io.observe(document.querySelector('.letter'));
+
+try{$('date').value=localStorage.getItem('jadian')||''}catch(e){}
+$('date').onchange=()=>{try{localStorage.setItem('jadian',$('date').value)}catch(e){}tick()};
+function tick(){const v=$('date').value;let n=v?Math.max(0,(Date.now()-new Date(v+'T00:00'))/1000):0;
+$('d').textContent=Math.floor(n/86400);$('h').textContent=Math.floor(n/3600%24);$('m').textContent=Math.floor(n/60%60);$('s').textContent=Math.floor(n%60)}
+tick();setInterval(tick,1000);
+
+[['Senyummu','Satu senyum darimu cukup untuk memperbaiki hariku.'],['Perhatianmu','Kamu ingat hal kecil yang bahkan aku lupakan.'],['Kesabaranmu','Kamu tetap tinggal saat aku sedang sulit dimengerti.'],['Tawamu','Itu lagu yang ingin kudengar berulang-ulang.'],['Dirimu','Tidak perlu alasan lain. Kamu adalah kamu.'],['Kita','Bersamamu, aku ingin menjadi lebih baik.']].forEach(([a,b])=>{
+  const e=document.createElement('button');e.className='card';e.textContent=a;
+  e.onclick=()=>{const o=e.classList.toggle('on');e.textContent=o?b:a};$('cards').append(e)});
+
+let gl,score,left;
+function status(){$('gs').textContent=`Hati: ${score}/10, waktu: ${left} detik`}
+function drop(){const b=document.createElement('button');b.className='fall';b.textContent='♥';b.setAttribute('aria-label','Tangkap hati');b.style.left=Math.random()*82+'%';
+b.onclick=()=>{b.remove();score++;status();if(score>=10)end(true)};b.onanimationend=()=>b.remove();$('area').append(b)}
+function end(win){clearInterval(gl);$('area').textContent='';
+const p=document.createElement('p');p.textContent=win?'Pesan rahasia: kamu sudah menangkap 10 hati, padahal hatiku sudah lama kamu tangkap. Aku sayang kamu, Devina. ❤️':'Waktunya habis. Coba lagi, ya!';
+const d=document.createElement('div');d.append(p,$go);$go.textContent='Main lagi';$('area').append(d)}
+const $go=$('go');
+$go.onclick=()=>{score=0;left=20;status();$('area').textContent='';drop();let t=0;
+gl=setInterval(()=>{t++;drop();if(t%2==0){left--;status();if(left<=0)end(false)}},500)};
+let run=0;
+function flee(){if(run>4)return;run++;$('no').style.translate=`${(Math.random()-.5)*140}px ${40+Math.random()*90}px`;if(run>4){$('no').style.display='none';$('answer').textContent='Sepertinya hanya ada satu jawaban 😊'}}
+$('no').onpointerenter=e=>{if(e.pointerType=='mouse')flee()};$('no').onclick=flee;
+$('yes').onclick=()=>{$('answer').textContent='Terima kasih, Devina. Aku mencintaimu ❤️';$('no').style.display='none';$('wa').hidden=false;$('wa').click();for(let i=0;i<120;i++)heart(cv.width/2,cv.height*.6,true)};
+</script>
+</body>
+</html>
